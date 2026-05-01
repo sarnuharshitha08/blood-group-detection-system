@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Fingerprint Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .canvas-container {
+            text-align: center;
+            margin: 20px 0;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        canvas {
+            border: 3px solid #ddd;
+            border-radius: 10px;
+            margin: 10px 0;
+            background: white;
+            cursor: crosshair;
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        .download-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+        }
+        .download-btn:hover {
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.6);
+        }
+        .info {
+            background: #e9ecef;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            color: #333;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Fingerprint Generator</h1>
+        <p style="text-align: center; margin-bottom: 30px; color: #666;">
+            Generate realistic fingerprint patterns for blood group testing
+        </p>
+        
+        <div class="canvas-container">
+            <canvas id="fingerprintCanvas" width="400" height="400"></canvas>
+        </div>
+        
+        <div class="controls">
+            <button onclick="generateLoop()">🔄 Loop</button>
+            <button onclick="generateWhorl()">🌀 Whorl</button>
+            <button onclick="generateArch()">〰️ Arch</button>
+            <button onclick="clearCanvas()">🗑️ Clear</button>
+        </div>
+        
+        <div class="controls">
+            <button class="download-btn" onclick="downloadFingerprint()">💾 Download PNG</button>
+            <button class="download-btn" onclick="downloadAll()">📦 Download All 3</button>
+        </div>
+
+        <div id="successMessage" class="success"></div>
+        
+        <div class="info">
+            <h3>📋 How to Use:</h3>
+            <ol>
+                <li><strong>Generate:</strong> Click any pattern button above</li>
+                <li><strong>Download:</strong> Click "Download PNG" to save image</li>
+                <li><strong>Test:</strong> Go to blood group app (localhost:3000)</li>
+                <li><strong>Upload:</strong> Use "New Analysis" to upload image</li>
+                <li><strong>Results:</strong> Get instant blood group prediction</li>
+            </ol>
+            
+            <h3>🔬 Pattern Types:</h3>
+            <ul>
+                <li><strong>Loop:</strong> Most common (65% of fingerprints)</li>
+                <li><strong>Whorl:</strong> Circular pattern (30% of fingerprints)</li>
+                <li><strong>Arch:</strong> Wave-like pattern (5% of fingerprints)</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('fingerprintCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        
+        function drawRealisticFingerprint(patternType) {
+            clearCanvas();
+            
+            // Set background
+            ctx.fillStyle = '#f8f8f8';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw fingerprint ridges based on pattern type
+            ctx.strokeStyle = '#2c3e50';
+            ctx.lineWidth = 2;
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            switch(patternType) {
+                case 'loop':
+                    drawLoopPattern(centerX, centerY);
+                    break;
+                case 'whorl':
+                    drawWhorlPattern(centerX, centerY);
+                    break;
+                case 'arch':
+                    drawArchPattern(centerX, centerY);
+                    break;
+            }
+            
+            // Add some noise for realism
+            addRealisticNoise();
+            
+            showSuccess();
+        }
+        
+        function drawLoopPattern(centerX, centerY) {
+            // Draw loop pattern
+            for(let i = 0; i < 15; i++) {
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 30 + i * 10, Math.PI * 0.8, Math.PI * 2.2, false);
+                ctx.stroke();
+            }
+            
+            // Add core loop
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 20, 0, Math.PI * 2, true);
+            ctx.stroke();
+        }
+        
+        function drawWhorlPattern(centerX, centerY) {
+            // Draw whorl (spiral) pattern
+            for(let i = 0; i < 20; i++) {
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 10 + i * 8, 0, Math.PI * 2, true);
+                ctx.stroke();
+            }
+            
+            // Add spiral center
+            ctx.beginPath();
+            for(let angle = 0; angle < 6 * Math.PI; angle += 0.2) {
+                const r = angle * 2;
+                const px = centerX + r * Math.cos(angle);
+                const py = centerY + r * Math.sin(angle);
+                if(angle === 0) {
+                    ctx.moveTo(px, py);
+                } else {
+                    ctx.lineTo(px, py);
+                }
+            }
+            ctx.stroke();
+        }
+        
+        function drawArchPattern(centerX, centerY) {
+            // Draw arch pattern
+            ctx.beginPath();
+            ctx.moveTo(centerX - 80, centerY + 40);
+            ctx.quadraticCurveTo(centerX, centerY - 60, centerX + 80, centerY + 40);
+            ctx.stroke();
+            
+            // Add parallel ridges
+            for(let i = -5; i <= 5; i++) {
+                ctx.beginPath();
+                ctx.moveTo(centerX - 80, centerY + 40 + (i * 8));
+                ctx.quadraticCurveTo(centerX, centerY - 60 + (i * 8), centerX + 80, centerY + 40 + (i * 8));
+                ctx.stroke();
+            }
+        }
+        
+        function addRealisticNoise() {
+            // Add random dots and lines for realism
+            for(let i = 0; i < 200; i++) {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+                const size = Math.random() * 2;
+                
+                ctx.fillStyle = `rgba(44, 62, 80, ${Math.random() * 0.3})`;
+                ctx.fillRect(x, y, size, size);
+            }
+            
+            // Add some random short lines
+            for(let i = 0; i < 50; i++) {
+                ctx.beginPath();
+                ctx.strokeStyle = `rgba(44, 62, 80, ${Math.random() * 0.5})`;
+                ctx.lineWidth = Math.random() * 2;
+                ctx.moveTo(Math.random() * canvas.width, Math.random() * canvas.height);
+                ctx.lineTo(Math.random() * canvas.width, Math.random() * canvas.height);
+                ctx.stroke();
+            }
+        }
+        
+        function showSuccess() {
+            const successMsg = document.getElementById('successMessage');
+            successMsg.textContent = '✅ Fingerprint generated successfully!';
+            successMsg.style.display = 'block';
+            setTimeout(() => {
+                successMsg.style.display = 'none';
+            }, 2000);
+        }
+        
+        function generateLoop() {
+            drawRealisticFingerprint('loop');
+        }
+        
+        function generateWhorl() {
+            drawRealisticFingerprint('whorl');
+        }
+        
+        function generateArch() {
+            drawRealisticFingerprint('arch');
+        }
+        
+        function downloadFingerprint() {
+            const link = document.createElement('a');
+            link.download = 'fingerprint_' + Date.now() + '.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        function downloadAll() {
+            const patterns = ['loop', 'whorl', 'arch'];
+            patterns.forEach((pattern, index) => {
+                setTimeout(() => {
+                    drawRealisticFingerprint(pattern);
+                    setTimeout(() => {
+                        const link = document.createElement('a');
+                        link.download = 'fingerprint_' + pattern + '_' + Date.now() + '.png';
+                        link.href = canvas.toDataURL('image/png');
+                        link.click();
+                    }, 500);
+                }, index * 1500);
+            });
+        }
+        
+        // Initialize with a pattern
+        drawRealisticFingerprint('loop');
+    </script>
+</body>
+</html>

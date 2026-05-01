@@ -1,0 +1,18 @@
+{
+  "name": "blood-group-fingerprint-detector",
+  "version": "1.0.0",
+  "description": "MERN application for blood group detection using fingerprint analysis",
+  "main": "index.js",
+  "scripts": {
+    "server": "cd backend && npm run dev",
+    "client": "cd frontend && npm start",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "install-all": "cd backend && npm install && cd ../frontend && npm install"
+  },
+  "keywords": ["mern", "fingerprint", "blood-group", "ai", "ml", "biometric"],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^7.6.0"
+  }
+}
